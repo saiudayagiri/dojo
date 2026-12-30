@@ -51,7 +51,7 @@
   }
   a { color: inherit; text-decoration-color: var(--seal); text-underline-offset: 3px; }
   a:hover { color: var(--seal); }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
   header.top {
     display: flex; align-items: center; justify-content: space-between;
@@ -67,7 +67,7 @@
   nav a { margin-left: 22px; font-size: 15px; color: var(--ink-2); text-decoration: none; }
   nav a:hover { color: var(--seal); }
 
-  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
+  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
   h1 {
     font-family: var(--serif); font-weight: 500; font-size: clamp(38px, 5.2vw, 60px);
     line-height: 1.05; letter-spacing: -.015em; margin: 0 0 20px;
@@ -77,9 +77,10 @@
 
   .install {
     background: var(--term); color: var(--term-ink); border-radius: 10px;
-    padding: 14px 14px 14px 18px; font-family: var(--mono); font-size: 13.5px;
-    display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;
+    padding: 12px 14px 16px 18px; font-family: var(--mono); font-size: 13px;
   }
+  .install .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .install .bar span { font: 500 12px var(--sans); color: var(--term-dim); letter-spacing: .06em; text-transform: uppercase; }
   .install pre { margin: 0; white-space: pre-wrap; word-break: break-word; line-height: 1.7; }
   .install .dollar { color: var(--term-dim); user-select: none; }
   button.copy {
@@ -101,7 +102,7 @@
   .tabs button[aria-selected="true"] { background: var(--term); color: var(--term-ink); }
   .tabs button:focus-visible, button.copy:focus-visible { outline: 2px solid var(--term-cyan); outline-offset: 1px; }
   .term pre {
-    margin: 0; padding: 20px 22px 24px; font-family: var(--mono); font-size: 13px;
+    margin: 0; padding: 20px 22px 24px; font-family: var(--mono); font-size: 12.5px;
     line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 228px;
   }
   .term pre[hidden] { display: none; }
@@ -174,9 +175,9 @@
         <h1>Git tips, at the moment <em>you need them.</em></h1>
         <p class="lede">dojo sits in your terminal. After each command it looks at your repository and, only when something is off, shows the exact command to run next.</p>
         <div class="install">
+          <div class="bar"><span>Install</span><button class="copy" type="button" data-copy="git clone https://github.com/saiudayagiri/dojo ~/.dojo &amp;&amp; ~/.dojo/install.sh --hook">Copy</button></div>
           <pre id="install-cmd"><span class="dollar">$ </span>git clone https://github.com/saiudayagiri/dojo ~/.dojo
 <span class="dollar">$ </span>~/.dojo/install.sh --hook</pre>
-          <button class="copy" type="button" data-copy="git clone https://github.com/saiudayagiri/dojo ~/.dojo &amp;&amp; ~/.dojo/install.sh --hook">Copy</button>
         </div>
         <p class="fine">Needs git and Python 3.8+. Works in zsh and bash. Free, MIT licensed.</p>
       </div>
