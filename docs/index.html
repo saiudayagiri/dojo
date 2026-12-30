@@ -103,8 +103,9 @@
   .tabs button:focus-visible, button.copy:focus-visible { outline: 2px solid var(--term-cyan); outline-offset: 1px; }
   .term pre {
     margin: 0; padding: 20px 22px 24px; font-family: var(--mono); font-size: 12.5px;
-    line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 228px;
+    line-height: 1.65; white-space: pre-wrap; word-break: break-word;
   }
+  .tabs ~ pre { min-height: 228px; }
   .term pre[hidden] { display: none; }
   .p { color: var(--term-dim); }
   .d { color: var(--term-green); font-weight: 600; }
