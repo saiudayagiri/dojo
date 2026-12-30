@@ -1,0 +1,22 @@
+# Optional. Put this in the root of your project as `.dojo.toml` so every
+# contributor's dojo knows how the project works. All keys are optional.
+
+# The branch pull requests are made against. Found automatically if left out.
+default_branch = "main"
+
+# The project's own repository. Lets dojo tell a contributor who cloned only
+# their fork how to add it, and spot a clone of the project itself.
+upstream_url = "https://github.com/your-org/your-project.git"
+
+# How contributors catch up with the default branch: "rebase" or "merge".
+# With "rebase", dojo also points out merge commits on a branch.
+update_style = "rebase"
+
+# Longest allowed first line of a commit message.
+subject_max = 72
+
+# Speak up when a branch is this many commits behind, even with no shared files.
+behind_warn = 20
+
+# Rules to switch off for this project (see `dojo rules`).
+mute = []
