@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dojo: git tips for open-source contributors</title>
+<meta name="description" content="A quiet terminal helper for open-source contributors. After each command it checks your git repository and, only when something is off, suggests the exact command to run.">
+<meta property="og:title" content="dojo: git tips, at the moment you need them">
+<meta property="og:description" content="A quiet terminal helper for open-source contributors. It suggests the right git command and never runs it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23c2372b'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23fbf6ec' font-family='serif'%3E道%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f5f0e6;
+    --paper-2: #ece5d7;
+    --ink: #1d1b17;
+    --ink-2: #5b554b;
+    --line: #d8cfbd;
+    --seal: #c2372b;
+    --term: #17150f;
+    --term-ink: #e9e3d3;
+    --term-dim: #8f8877;
+    --term-green: #8fc77a;
+    --term-cyan: #7fc4c9;
+    --term-yellow: #e2c36b;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14120e;
+      --paper-2: #1c1914;
+      --ink: #ece6d8;
+      --ink-2: #a39b8a;
+      --line: #322d24;
+      --seal: #e0574a;
+      --term: #0c0b08;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration-color: var(--seal); text-underline-offset: 3px; }
+  a:hover { color: var(--seal); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .seal {
+    width: 34px; height: 34px; border-radius: 6px; background: var(--seal);
+    color: #fbf6ec; display: grid; place-items: center;
+    font-family: var(--serif); font-size: 21px; line-height: 1;
+  }
+  .brand b { font-family: var(--mono); font-size: 18px; letter-spacing: .02em; }
+  nav a { margin-left: 22px; font-size: 15px; color: var(--ink-2); text-decoration: none; }
+  nav a:hover { color: var(--seal); }
+
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
+  h1 {
+    font-family: var(--serif); font-weight: 500; font-size: clamp(38px, 5.2vw, 60px);
+    line-height: 1.05; letter-spacing: -.015em; margin: 0 0 20px;
+  }
+  h1 em { font-style: italic; color: var(--seal); }
+  .lede { font-size: 19px; color: var(--ink-2); margin: 0 0 28px; max-width: 30em; }
+
+  .install {
+    background: var(--term); color: var(--term-ink); border-radius: 10px;
+    padding: 14px 14px 14px 18px; font-family: var(--mono); font-size: 13.5px;
+    display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;
+  }
+  .install pre { margin: 0; white-space: pre-wrap; word-break: break-word; line-height: 1.7; }
+  .install .dollar { color: var(--term-dim); user-select: none; }
+  button.copy {
+    flex: none; font: 600 12px var(--sans); color: var(--term-ink); background: #2b2820;
+    border: 1px solid #423d31; border-radius: 6px; padding: 6px 10px; cursor: pointer;
+  }
+  button.copy:hover { background: #38342a; }
+  .fine { font-size: 14px; color: var(--ink-2); margin: 12px 0 0; }
+
+  .term {
+    background: var(--term); color: var(--term-ink); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .55);
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 10px 0; background: #211e17; }
+  .tabs button {
+    font: 500 13px var(--sans); color: var(--term-dim); background: none; border: 0;
+    padding: 8px 12px; border-radius: 7px 7px 0 0; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--term); color: var(--term-ink); }
+  .tabs button:focus-visible, button.copy:focus-visible { outline: 2px solid var(--term-cyan); outline-offset: 1px; }
+  .term pre {
+    margin: 0; padding: 20px 22px 24px; font-family: var(--mono); font-size: 13px;
+    line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 228px;
+  }
+  .term pre[hidden] { display: none; }
+  .p { color: var(--term-dim); }
+  .d { color: var(--term-green); font-weight: 600; }
+  .c { color: #fff; font-weight: 600; }
+  .n { color: var(--term-dim); }
+  .cy { color: var(--term-cyan); }
+  .ye { color: var(--term-yellow); }
+
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 34px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+  .sub { color: var(--ink-2); max-width: 44em; margin: 0 0 32px; }
+
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .three h3 { font-family: var(--serif); font-weight: 600; font-size: 21px; margin: 0 0 6px; }
+  .three p { margin: 0; color: var(--ink-2); }
+  .three .num { font-family: var(--mono); font-size: 13px; color: var(--seal); display: block; margin-bottom: 10px; }
+
+  .rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
+  .rules li { display: grid; grid-template-columns: 158px 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+  .rules code { font-family: var(--mono); font-size: 13px; color: var(--seal); padding-top: 2px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1.2fr; gap: 44px; align-items: start; }
+  .split ul { padding-left: 20px; color: var(--ink-2); }
+  .split li { margin-bottom: 8px; }
+  code.i { font-family: var(--mono); font-size: .88em; background: var(--paper-2); padding: 2px 6px; border-radius: 4px; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
+  .steps li::before {
+    content: counter(s); font-family: var(--mono); font-size: 14px; width: 30px; height: 30px;
+    border: 1px solid var(--seal); color: var(--seal); border-radius: 50%; display: grid; place-items: center;
+  }
+  .block { background: var(--term); color: var(--term-ink); border-radius: 8px; padding: 12px 16px; font: 13px/1.7 var(--mono); margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 56px; color: var(--ink-2); font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 880px) {
+    .hero, .split { grid-template-columns: 1fr; gap: 32px; }
+    .hero { padding-top: 24px; }
+    .three { grid-template-columns: 1fr; }
+    .rules { grid-template-columns: 1fr; }
+    nav a:not(.gh) { display: none; }
+  }
+  @media (max-width: 480px) {
+    .rules li { grid-template-columns: 1fr; gap: 2px; }
+    .term pre { font-size: 12px; padding: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="dojo home"><span class="seal" aria-hidden="true">道</span><b>dojo</b></a>
+    <nav>
+      <a href="#notices">What it notices</a>
+      <a href="#conflicts">Conflicts</a>
+      <a href="#maintainers">Maintainers</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/saiudayagiri/dojo">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>Git tips, at the moment <em>you need them.</em></h1>
+        <p class="lede">dojo sits in your terminal. After each command it looks at your repository and, only when something is off, shows the exact command to run next.</p>
+        <div class="install">
+          <pre id="install-cmd"><span class="dollar">$ </span>git clone https://github.com/saiudayagiri/dojo ~/.dojo
+<span class="dollar">$ </span>~/.dojo/install.sh --hook</pre>
+          <button class="copy" type="button" data-copy="git clone https://github.com/saiudayagiri/dojo ~/.dojo &amp;&amp; ~/.dojo/install.sh --hook">Copy</button>
+        </div>
+        <p class="fine">Needs git and Python 3.8+. Works in zsh and bash. Free, MIT licensed.</p>
+      </div>
+
+      <div class="term" aria-label="Examples of dojo tips">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" aria-controls="t-main" id="tab-main">Work on main</button>
+          <button role="tab" aria-selected="false" aria-controls="t-behind" id="tab-behind" tabindex="-1">Fallen behind</button>
+          <button role="tab" aria-selected="false" aria-controls="t-conflict" id="tab-conflict" tabindex="-1">Conflict</button>
+          <button role="tab" aria-selected="false" aria-controls="t-push" id="tab-push" tabindex="-1">Push failed</button>
+        </div>
+<pre id="t-main" role="tabpanel" aria-labelledby="tab-main"><span class="p">% </span>echo "fix" &gt;&gt; cart.py
+<span class="d">dojo</span><span class="n"> ▸ </span>You are changing files on main. Do the work on a branch made from main.
+       <span class="c">git switch -c my-change</span>   <span class="n"># pick a name; your changes come along</span>
+       <span class="n">more: dojo why branch-first</span>
+
+<span class="p">% </span>git switch -c discount
+<span class="p">% </span></pre>
+<pre id="t-behind" role="tabpanel" aria-labelledby="tab-behind" hidden><span class="p">% </span>git fetch upstream
+<span class="d">dojo</span><span class="n"> ▸ </span>upstream/main changed 1 file since you branched (cart.py) that you also changed. Catch up now, while it is small.
+       <span class="c">git rebase upstream/main</span>
+       <span class="c">git push --force-with-lease</span>   <span class="n"># the branch is already pushed, so update it</span>
+       <span class="n">more: dojo why behind-base</span>
+<span class="p">% </span></pre>
+<pre id="t-conflict" role="tabpanel" aria-labelledby="tab-conflict" hidden><span class="p">% </span>git rebase upstream/main
+<span class="d">dojo</span><span class="n"> ▸ </span>Conflict in 1 file: cart.py. Git could not combine both versions, so you choose.
+       <span class="c">dojo explain         </span>   <span class="n"># see both sides in plain words</span>
+       <span class="c">git add &lt;file&gt;       </span>   <span class="n"># after you fix each file and remove the &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; lines</span>
+       <span class="c">git rebase --continue</span>   <span class="n"># when every file is added</span>
+       <span class="c">git rebase --abort   </span>   <span class="n"># to give up and go back to before</span>
+       <span class="n">more: dojo why conflict</span>
+<span class="p">% </span></pre>
+<pre id="t-push" role="tabpanel" aria-labelledby="tab-push" hidden><span class="p">% </span>git push upstream discount
+remote: Permission to project/repo.git denied.
+<span class="d">dojo</span><span class="n"> ▸ </span>That push went to the project's own repository, where contributors cannot write. Push to your fork and open a pull request from there.
+       <span class="c">git push -u origin discount</span>
+       <span class="n">more: dojo why push-failed</span>
+<span class="p">% </span></pre>
+      </div>
+    </div>
+
+    <section>
+      <div class="three">
+        <div><span class="num">01</span><h3>It suggests. It never runs.</h3><p>dojo only reads your repository. Every tip is a command for you to type, with a short reason, so you learn the move instead of having it done for you.</p></div>
+        <div><span class="num">02</span><h3>Silent when all is well.</h3><p>One tip at a time, shown once per situation. Fix the problem and it goes quiet. Mute any rule, or switch the whole thing off, with one command.</p></div>
+        <div><span class="num">03</span><h3>No AI, no network, no account.</h3><p>The tips come from fixed rules over what git itself reports, so the same situation always gets the same, correct answer. It works offline.</p></div>
+      </div>
+    </section>
+
+    <section id="notices">
+      <h2>What it notices</h2>
+      <p class="sub">Sixteen situations that trip up new contributors. Each has a longer lesson behind it: <code class="i">dojo why &lt;rule&gt;</code>.</p>
+      <ul class="rules">
+        <li><code>branch-first</code><span>You are editing files on the default branch</span></li>
+        <li><code>commit-on-main</code><span>Your own commits are sitting on the default branch</span></li>
+        <li><code>sync-main</code><span>Your default branch is behind the project's</span></li>
+        <li><code>behind-base</code><span>The project changed files you also changed, or you are far behind</span></li>
+        <li><code>conflict</code><span>A merge or rebase stopped on conflicting files</span></li>
+        <li><code>finish-operation</code><span>A rebase, merge or cherry-pick is waiting to be finished</span></li>
+        <li><code>push-failed</code><span>The last push failed: wrong remote, no fork, or rejected</span></li>
+        <li><code>diverged</code><span>Your branch and its pushed copy have gone separate ways</span></li>
+        <li><code>pull-needed</code><span>The remote copy of this branch has commits you lack</span></li>
+        <li><code>unpushed</code><span>The branch exists only on your computer</span></li>
+        <li><code>secret-file</code><span>A <code class="i">.env</code>, private key or credentials file is staged</span></li>
+        <li><code>detached-head</code><span>You are not on any branch</span></li>
+        <li><code>add-upstream</code><span>The project's own repository is not set up as a remote</span></li>
+        <li><code>stale-fetch</code><span>You have not fetched in days</span></li>
+        <li><code>merge-on-branch</code><span>Merge commits on a branch, in a project that rebases</span></li>
+        <li><code>long-subject</code><span>The commit you just made has a long first line</span></li>
+      </ul>
+      <p class="fine">The two "stay off main" rules apply only in a fork (a repository with an <code class="i">upstream</code> remote) or a project with a <code class="i">.dojo.toml</code>. In your own solo project you can work on main in peace.</p>
+    </section>
+
+    <section id="conflicts">
+      <div class="split">
+        <div>
+          <h2>Conflicts, untangled</h2>
+          <p class="sub"><code class="i">dojo explain</code> walks through whatever git stopped on.</p>
+          <ul>
+            <li>Shows each conflict as two labelled sides.</li>
+            <li>Tells you which side is yours. It swaps between a merge and a rebase, which trips everyone up.</li>
+            <li>Shows what each side changed since the common starting point.</li>
+            <li>Lists the steps to finish, and how to back out safely.</li>
+          </ul>
+          <p class="fine">All of it comes straight from git. An optional <code class="i">--ai</code> flag adds a plain-words guess from a model on your own computer, through Ollama. It is off by default because small models often get conflicts wrong.</p>
+        </div>
+        <div class="term">
+<pre><span class="p">% </span>dojo explain
+<span class="c">cart.py</span>  (both sides changed this file)
+  Conflict 1 of 1, at line 1
+<span class="cy">    TOP = the code you are rebasing onto (upstream/main)</span>
+      def total(items):
+          return round(sum(items), 2)
+<span class="ye">    BOTTOM = your own commit from discount, being replayed</span>
+      def total(items, discount=0):
+          return sum(items) - discount
+  Both sides started from the same code. Since then (- removed, + added):
+<span class="cy">    TOP changed</span>
+      -    return sum(items)
+      +    return round(sum(items), 2)
+<span class="ye">    BOTTOM changed</span>
+      -def total(items):
+      -    return sum(items)
+      +def total(items, discount=0):
+      +    return sum(items) - discount</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="maintainers">
+      <div class="split">
+        <div>
+          <h2>For maintainers</h2>
+          <p class="sub">Add a <code class="i">.dojo.toml</code> to your project and every contributor's dojo follows your conventions.</p>
+          <ul>
+            <li>Name the default branch and the project's own repository.</li>
+            <li>Say whether contributors catch up by rebase or by merge.</li>
+            <li>Set the commit subject length, or switch rules off.</li>
+          </ul>
+          <p class="fine">Every value is checked before it appears in a suggested command, so a <code class="i">.dojo.toml</code> on an untrusted branch cannot smuggle in shell code. All keys are optional.</p>
+        </div>
+        <div class="term">
+<pre><span class="n"># .dojo.toml</span>
+default_branch = <span class="ye">"main"</span>
+upstream_url   = <span class="ye">"https://github.com/your-org/your-project.git"</span>
+update_style   = <span class="ye">"rebase"</span>      <span class="n"># or "merge"</span>
+subject_max    = <span class="cy">72</span>
+mute           = []</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="split">
+        <div>
+          <h2>Install</h2>
+          <p class="sub">You need git and Python 3.8 or newer. Nothing needs sudo.</p>
+          <p class="fine">Tested in zsh and bash on macOS. It should also work on Linux and in Git Bash on Windows. There are no fish or PowerShell hooks yet; the <code class="i">dojo</code> commands themselves run anywhere Python does.</p>
+          <p class="fine">To remove it, delete the two dojo lines from your <code class="i">~/.zshrc</code> or <code class="i">~/.bashrc</code>.</p>
+        </div>
+        <ol class="steps">
+          <li><div>Download it.<div class="block">git clone https://github.com/saiudayagiri/dojo ~/.dojo</div></div></li>
+          <li><div>Install the command and add the shell hook.<div class="block">~/.dojo/install.sh --hook</div></div></li>
+          <li><div>Open a new terminal. In any repository, see where you stand:<div class="block">dojo status</div></div></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>dojo is free and open source under the MIT licence.</span>
+    <span><a href="https://github.com/saiudayagiri/dojo">Source on GitHub</a> · <a href="https://github.com/saiudayagiri/dojo/issues">Report a problem</a></span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+      });
+    });
+    document.querySelectorAll('button.copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy');
+        var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

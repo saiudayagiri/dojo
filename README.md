@@ -2,6 +2,8 @@
 
 Git tips for open-source contributors, at the moment they are needed.
 
+**Website:** https://saiudayagiri.github.io/dojo/
+
 dojo sits in your terminal. After each command it looks at your repository and,
 only when something is off, prints one short tip with the exact command to run.
 
